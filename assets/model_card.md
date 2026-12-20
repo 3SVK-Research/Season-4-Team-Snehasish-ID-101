@@ -25,7 +25,7 @@ pipeline_tag: text-generation
 - **Institution:** Ghani Khan Choudhury Institute of Engineering & Technology (GKCIET), Malda
 - **Base Architecture:** `meta-llama/Llama-3.1-8B-Instruct`
 - **Adaptation Framework:** Adaption Labs **Adaptive Data** + **Tiny AutoScientist (<10B)**
-- **Adapter Format:** PEFT LoRA (`safetensors`, `bf16`, ~168.4 MB)
+- **Adapter Format:** PEFT LoRA SFT → DPO (`best-checkpoint.tgz` / `safetensors`, `bf16`, ~168.4 MB)
 - **License:** MIT
 - **Source Repository:** `https://github.com/3SVK-Research/Season-4-Team-Snehasish-ID-101`
 

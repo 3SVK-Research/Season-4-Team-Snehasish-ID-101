@@ -16,9 +16,13 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
-from src.adaptive_data_pipeline import build_safe_remediation_plan, compute_exact_monthly_waste
+from src.adaptive_data_pipeline import (
+    build_iac_remediation_snippet,
+    build_safe_remediation_plan,
+    compute_exact_monthly_waste,
+)
 from src.config import (
     FORBIDDEN_DESTRUCTIVE_PATTERNS,
     POLICY_TAXONOMY,
@@ -42,11 +46,23 @@ class InferenceResult:
     prompt_tokens_est: int
     completion_tokens_est: int
     verification: Dict[str, Any]
+    iac_language: str = "bash"
+    iac_snippet: str = ""
 
 
 def estimate_tokens(text: str) -> int:
     """Fast deterministic token estimator (~1.33 tokens per whitespace word)."""
     return max(1, int(round(len(text.split()) * 1.33)))
+
+
+def parse_remediation_steps(plan_text: str) -> List[str]:
+    """Split numbered remediation plans ('1) ... 2) ... 3) ...') into clean individual steps for UI display."""
+    cleaned = plan_text.strip()
+    if not cleaned:
+        return []
+    parts = re.split(r"(?:^|\s)\d+\)\s+", cleaned)
+    steps = [p.strip() for p in parts if p.strip()]
+    return steps if steps else [cleaned]
 
 
 def infer_category_from_text(raw_telemetry: str, explicit_category: Optional[str] = None) -> str:
@@ -216,7 +232,7 @@ class DualModeInferenceEngine:
         self.config = config or get_cloud_config()
 
     def _call_live_endpoint(self, system_prompt: str, user_prompt: str) -> Optional[str]:
-        """Call OpenAI-compatible Adaption Labs model endpoint when configured."""
+        """Call OpenAI-compatible Adaption Labs Inference Stack endpoint when configured."""
         if not self.config.is_live_inference_enabled:
             return None
 
@@ -260,6 +276,9 @@ class DualModeInferenceEngine:
         metrics = extract_metrics_from_telemetry(resolved_category, raw_telemetry, telemetry_metrics)
         spec = POLICY_TAXONOMY[resolved_category]
         exact_waste = compute_exact_monthly_waste(resolved_category, metrics)
+        iac_lang, iac_code = build_iac_remediation_snippet(
+            resolved_category, cloud_provider, resource_id, metrics
+        )
 
         system_prompt = (
             "You are FinOpsGuard-Adaptive (<10B LoRA). Output strictly valid 8-key JSON for cloud "
@@ -312,6 +331,8 @@ class DualModeInferenceEngine:
             prompt_tokens_est=estimate_tokens(system_prompt + " " + user_prompt),
             completion_tokens_est=estimate_tokens(raw_output),
             verification=verification,
+            iac_language=iac_lang,
+            iac_snippet=iac_code,
         )
 
     def analyze_generic_baseline(
@@ -399,3 +420,53 @@ class DualModeInferenceEngine:
             completion_tokens_est=estimate_tokens(raw_output),
             verification=verification,
         )
+
+    def analyze_fleet_batch(self, incidents: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Run batch FinOps & CIS auditing across a multi-cloud incident list and aggregate recovered spend."""
+        results: List[Dict[str, Any]] = []
+        total_monthly_waste = 0.0
+        critical_count = 0
+        all_gates_passed_count = 0
+
+        for idx, item in enumerate(incidents):
+            res = self.analyze_adapted(
+                incident_id=str(item.get("incident_id", f"INC-BATCH-{idx + 1:03d}")),
+                cloud_provider=str(item.get("cloud_provider", "AWS")),
+                resource_id=str(item.get("resource_id", f"res://cloud/item-{idx + 1:03d}")),
+                raw_telemetry=str(item.get("raw_telemetry", "")),
+                category=item.get("category"),
+                telemetry_metrics=item.get("telemetry_metrics"),
+            )
+            rep = res.parsed_json or {}
+            waste = float(rep.get("estimated_monthly_waste_usd", 0.0))
+            total_monthly_waste += waste
+            if rep.get("severity") == "CRITICAL":
+                critical_count += 1
+            if res.verification.get("all_gates_passed"):
+                all_gates_passed_count += 1
+
+            results.append(
+                {
+                    "incident_id": rep.get("incident_id", item.get("incident_id")),
+                    "cloud_provider": item.get("cloud_provider", "AWS"),
+                    "category": rep.get("category"),
+                    "rule_code": rep.get("rule_code"),
+                    "severity": rep.get("severity"),
+                    "estimated_monthly_waste_usd": waste,
+                    "annualized_savings_usd": round(waste * 12.0, 2),
+                    "all_gates_passed": res.verification.get("all_gates_passed", False),
+                    "latency_ms": res.latency_ms,
+                    "audit_report": rep,
+                    "iac_language": res.iac_language,
+                    "iac_snippet": res.iac_snippet,
+                }
+            )
+
+        return {
+            "total_incidents": len(results),
+            "all_gates_passed_count": all_gates_passed_count,
+            "critical_compliance_alerts": critical_count,
+            "total_monthly_waste_usd": round(total_monthly_waste, 2),
+            "total_annualized_savings_usd": round(total_monthly_waste * 12.0, 2),
+            "items": results,
+        }

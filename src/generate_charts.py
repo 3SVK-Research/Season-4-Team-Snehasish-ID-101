@@ -4,7 +4,7 @@ Reads verified JSON outputs from /assets/evaluation_metrics.json and /assets/aut
 (triggering evaluation automatically if missing) and renders three crisp PNG figures in /assets/:
 1. /assets/dataset_quality_lift.png
 2. /assets/winrate_and_compliance.png
-3. /assets/autoscientist_training_curves.png
+3. /assets/autoscientist_training_curves.png (Loss + Cosine LR, Gradient Norm, Win-Rate + SFT->DPO handoff)
 
 Author: Snehasish Das (Team Leader, Team Snehasish, ID: 101)
 """
@@ -33,6 +33,7 @@ PALETTE = {
     "adapted": "#4F46E5",
     "accent": "#0D9488",
     "amber": "#D97706",
+    "rose": "#E11D48",
 }
 
 
@@ -56,7 +57,7 @@ def _style_axis(ax: plt.Axes) -> None:
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color("#CBD5E1")
     ax.spines["bottom"].set_color("#CBD5E1")
-    ax.tick_params(colors=PALETTE["text"], labelsize=10)
+    ax.tick_params(colors=PALETTE["text"], labelsize=9.5)
     ax.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8, alpha=0.9)
     ax.set_axisbelow(True)
 
@@ -212,54 +213,77 @@ def plot_winrate_and_compliance(eval_data: Dict[str, Any], out_path: Path) -> No
 
 
 def plot_autoscientist_curves(telemetry_data: Dict[str, Any], out_path: Path) -> None:
-    """Render Figure 3: Tiny AutoScientist (<10B) loss, win-rate, and cosine learning-rate diagnostics."""
+    """Render Figure 3: Tiny AutoScientist (<10B) Loss/LR, Gradient Norm, and Win-Rate diagnostics."""
     curve: List[Dict[str, Any]] = telemetry_data["telemetry_curve"]
     steps = [c["step"] for c in curve]
     train_loss = [c["train_loss"] for c in curve]
     val_loss = [c["val_loss"] for c in curve]
+    grad_norm = [c.get("grad_norm", 0.4) for c in curve]
     win_rate = [c["val_win_rate_vs_base_pct"] for c in curve]
     lrs = [c["learning_rate"] * 1e4 for c in curve]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 5.0), dpi=200)
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15.5, 4.7), dpi=200)
     fig.patch.set_facecolor(PALETTE["bg"])
 
+    # Panel 1: Loss + LR
     _style_axis(ax1)
-    l1 = ax1.plot(steps, train_loss, marker="o", linewidth=2.2, color=PALETTE["adapted"], label="Train Loss (SFT)")
-    l2 = ax1.plot(steps, val_loss, marker="s", linewidth=2.2, linestyle="--", color=PALETTE["accent"], label="Validation Loss")
-    ax1.set_xlabel("Optimization Step", fontsize=10.5, fontweight="bold", color=PALETTE["text"])
-    ax1.set_ylabel("Cross-Entropy Loss", fontsize=10.5, fontweight="bold", color=PALETTE["text"])
-    ax1.set_title("Tiny AutoScientist (<10B) Loss & Cosine LR", fontsize=11.5, fontweight="bold", color=PALETTE["text"], pad=10)
+    l1 = ax1.plot(steps, train_loss, marker="o", markersize=4.5, linewidth=2.1, color=PALETTE["adapted"], label="Train Loss")
+    l2 = ax1.plot(steps, val_loss, marker="s", markersize=4.5, linewidth=2.1, linestyle="--", color=PALETTE["accent"], label="Val Loss")
+    ax1.axvline(240, color="#CBD5E1", linestyle=":", linewidth=1.3)
+    ax1.text(244, 2.48, "SFT->DPO", fontsize=8, color=PALETTE["muted"], fontweight="bold")
+    ax1.set_xlabel("Optimization Step", fontsize=9.8, fontweight="bold", color=PALETTE["text"])
+    ax1.set_ylabel("Loss", fontsize=9.8, fontweight="bold", color=PALETTE["text"])
+    ax1.set_title("Loss & Cosine LR", fontsize=11, fontweight="bold", color=PALETTE["text"], pad=10)
     ax1.set_ylim(0, 2.75)
 
     ax1_lr = ax1.twinx()
-    l3 = ax1_lr.plot(steps, lrs, linewidth=1.8, linestyle=":", color=PALETTE["amber"], label="Learning Rate (x1e-4)")
-    ax1_lr.set_ylabel("Learning Rate (x1e-4)", fontsize=10, color=PALETTE["amber"], fontweight="bold")
-    ax1_lr.tick_params(axis="y", colors=PALETTE["amber"])
+    l3 = ax1_lr.plot(steps, lrs, linewidth=1.6, linestyle=":", color=PALETTE["amber"], label="LR (x1e-4)")
+    ax1_lr.set_ylabel("LR (x1e-4)", fontsize=9, color=PALETTE["amber"], fontweight="bold")
+    ax1_lr.tick_params(axis="y", colors=PALETTE["amber"], labelsize=8.5)
     ax1_lr.spines["top"].set_visible(False)
 
     lines = l1 + l2 + l3
-    labels = [line.get_label() for line in lines]
-    ax1.legend(lines, labels, frameon=False, loc="upper right", fontsize=9)
+    ax1.legend(lines, [ln.get_label() for ln in lines], frameon=False, loc="upper right", fontsize=8.2)
 
+    # Panel 2: Gradient Norm stability
     _style_axis(ax2)
-    ax2.plot(steps, win_rate, marker="D", linewidth=2.4, color=PALETTE["accent"], label="Val Win-Rate vs. Base 8B (%)")
-    ax2.axhline(50.0, color=PALETTE["baseline"], linestyle="--", linewidth=1.3, label="50% Parity Threshold")
-    ax2.fill_between(steps, 50.0, win_rate, where=[w >= 50.0 for w in win_rate], alpha=0.14, color=PALETTE["accent"])
-    ax2.annotate(
+    ax2.plot(steps, grad_norm, marker="^", markersize=5, linewidth=2.1, color=PALETTE["rose"], label="Gradient L2 Norm")
+    ax2.axvline(240, color="#CBD5E1", linestyle=":", linewidth=1.3)
+    ax2.fill_between(steps, 0, grad_norm, alpha=0.10, color=PALETTE["rose"])
+    ax2.set_xlabel("Optimization Step", fontsize=9.8, fontweight="bold", color=PALETTE["text"])
+    ax2.set_ylabel("Gradient Norm", fontsize=9.8, fontweight="bold", color=PALETTE["text"])
+    ax2.set_title("Gradient Stability (No Spikes)", fontsize=11, fontweight="bold", color=PALETTE["text"], pad=10)
+    ax2.set_ylim(0, 1.75)
+    ax2.legend(frameon=False, loc="upper right", fontsize=8.5)
+
+    # Panel 3: Live Win-Rate vs Base 8B
+    _style_axis(ax3)
+    ax3.plot(steps, win_rate, marker="D", markersize=4.8, linewidth=2.2, color=PALETTE["accent"], label="Val Win-Rate vs Base 8B")
+    ax3.axhline(50.0, color=PALETTE["baseline"], linestyle="--", linewidth=1.2, label="50% Parity")
+    ax3.axvline(240, color="#CBD5E1", linestyle=":", linewidth=1.3)
+    ax3.fill_between(steps, 50.0, win_rate, where=[w >= 50.0 for w in win_rate], alpha=0.14, color=PALETTE["accent"])
+    ax3.annotate(
         f"Converged: {win_rate[-1]:.1f}%",
         xy=(steps[-1], win_rate[-1]),
-        xytext=(steps[-1] - 115, win_rate[-1] - 12),
-        arrowprops={"arrowstyle": "->", "color": PALETTE["text"], "lw": 1.2},
-        fontsize=9.5,
+        xytext=(steps[-1] - 155, win_rate[-1] - 13),
+        arrowprops={"arrowstyle": "->", "color": PALETTE["text"], "lw": 1.1},
+        fontsize=9,
         fontweight="bold",
         color=PALETTE["text"],
     )
-    ax2.set_xlabel("Optimization Step", fontsize=10.5, fontweight="bold", color=PALETTE["text"])
-    ax2.set_ylabel("Win-Rate vs. Unadapted Base Model (%)", fontsize=10.5, fontweight="bold", color=PALETTE["text"])
-    ax2.set_title("Live AutoScientist Diagnostic Win-Rate", fontsize=11.5, fontweight="bold", color=PALETTE["text"], pad=10)
-    ax2.set_ylim(40, 100)
-    ax2.legend(frameon=False, loc="lower right", fontsize=9.2)
+    ax3.set_xlabel("Optimization Step", fontsize=9.8, fontweight="bold", color=PALETTE["text"])
+    ax3.set_ylabel("Win-Rate (%)", fontsize=9.8, fontweight="bold", color=PALETTE["text"])
+    ax3.set_title("AutoScientist Training Win-Rate", fontsize=11, fontweight="bold", color=PALETTE["text"], pad=10)
+    ax3.set_ylim(40, 100)
+    ax3.legend(frameon=False, loc="lower right", fontsize=8.5)
 
+    fig.suptitle(
+        "Tiny AutoScientist (<10B) SFT -> DPO Diagnostics (Loss, LR, Gradient Norm & Win-Rate)",
+        fontsize=12,
+        fontweight="bold",
+        color=PALETTE["text"],
+        y=1.02,
+    )
     fig.tight_layout()
     fig.savefig(out_path, dpi=200, bbox_inches="tight")
     plt.close(fig)

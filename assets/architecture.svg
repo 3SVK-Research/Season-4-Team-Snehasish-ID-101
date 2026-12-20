@@ -64,14 +64,14 @@
   <text x="533" y="236" text-anchor="middle" class="cardBody">Evidence &#8594; Trace &#8594;</text>
   <text x="533" y="254" text-anchor="middle" class="cardBody">8-Key Strict Verdict</text>
   <text x="533" y="272" text-anchor="middle" class="cardBody">100% Constraint Pass</text>
-  <text x="533" y="296" text-anchor="middle" class="cardBody">adapted_dataset.jsonl</text>
+  <text x="533" y="296" text-anchor="middle" class="cardBody">SFT + DPO JSONL</text>
 
   <line x1="620" y1="215" x2="650" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
 
   <rect x="654" y="120" width="184" height="190" rx="10" fill="url(#adaptionGrad)" stroke="#4F46E5" stroke-width="1.8"/>
   <text x="746" y="146" text-anchor="middle" class="pill">STAGE 4 · AUTOSCIENTIST</text>
   <text x="746" y="170" text-anchor="middle" class="cardTitle">Tiny AutoScientist</text>
-  <text x="746" y="187" text-anchor="middle" class="cardTitle">(&lt;10B LoRA SFT)</text>
+  <text x="746" y="187" text-anchor="middle" class="cardTitle">(&lt;10B SFT &#8594; DPO)</text>
   <text x="746" y="216" text-anchor="middle" class="cardBody">Llama-3.1-8B-Instruct</text>
   <text x="746" y="236" text-anchor="middle" class="cardBody">LoRA r=16, alpha=32</text>
   <text x="746" y="254" text-anchor="middle" class="cardBody">Cosine LR · Live Curves</text>

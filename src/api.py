@@ -6,7 +6,7 @@ Author: Snehasish Das (Team Leader, Team Snehasish, ID: 101)
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -20,7 +20,8 @@ app = FastAPI(
     title="FinOpsGuard-Adaptive Cloud API",
     description=(
         "Autonomous Cloud FinOps & CIS Compliance Auditing API powered by Hard-Constrained "
-        "Adaptive Data and Tiny AutoScientist (<10B). Author: Snehasish Das (Team Snehasish, ID: 101)."
+        "Adaptive Data and Tiny AutoScientist (<10B) SFT -> DPO alignment. "
+        "Author: Snehasish Das (Team Snehasish, ID: 101)."
     ),
     version=__version__,
 )
@@ -51,6 +52,12 @@ class AuditRequest(BaseModel):
         default=None,
         description="Optional structured telemetry metrics dictionary.",
     )
+
+
+class BatchAuditRequest(BaseModel):
+    """Batch request contract for multi-cloud fleet FinOps & CIS auditing."""
+
+    incidents: List[AuditRequest] = Field(..., min_length=1, max_length=100)
 
 
 @app.get("/health")
@@ -95,8 +102,16 @@ def analyze_incident(req: AuditRequest) -> Dict[str, Any]:
         },
         "verification_gates": res.verification,
         "audit_report": res.parsed_json,
+        "iac_remediation": {"language": res.iac_language, "code": res.iac_snippet},
         "raw_output": res.raw_output_text,
     }
+
+
+@app.post("/v1/batch-audit")
+def batch_audit_fleet(req: BatchAuditRequest) -> Dict[str, Any]:
+    """Audit a fleet of multi-cloud incidents and aggregate recovered monthly/annualized spend."""
+    payload = [item.model_dump() for item in req.incidents]
+    return engine.analyze_fleet_batch(payload)
 
 
 @app.post("/v1/compare")

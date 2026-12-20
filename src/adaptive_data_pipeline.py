@@ -1,8 +1,9 @@
-"""Adaptive Data curation, hard-constraint steering, and quantitative quality grading engine.
+"""Adaptive Data curation, hard-constraint steering, IaC synthesis, and quantitative quality grading engine.
 
-Transforms raw heterogeneous multi-cloud telemetry exports into verified, evidence-grounded
-Supervised Fine-Tuning (SFT) pairs compatible with Adaption Labs Adaptive Data and
-Tiny AutoScientist (<10B) training loops.
+Transforms raw heterogeneous multi-cloud telemetry exports into:
+1. Verified Chat-SFT JSONL (/assets/adapted_dataset_sample.jsonl) for Adaption instruction fine-tuning.
+2. Preference-Pair JSONL (/assets/preference_pairs_dpo.jsonl) with (prompt, chosen, rejected) tuples for
+   Adaption Labs AutoScientist `training_method="alignment"` (SFT -> DPO) runs.
 
 Author: Snehasish Das (Team Leader, Team Snehasish, ID: 101)
 """
@@ -145,6 +146,100 @@ def build_safe_remediation_plan(category: str, provider: str, resource_id: str, 
         )
 
     raise ValueError(f"Unsupported incident category: {category}")
+
+
+def build_iac_remediation_snippet(
+    category: str,
+    provider: str,
+    resource_id: str,
+    metrics: Dict[str, Any],
+) -> Tuple[str, str]:
+    """Generate a ready-to-review, non-destructive IaC / dry-run CLI artifact (language, code)."""
+    short_id = resource_id.split("/")[-1]
+    if category == "IDLE_GPU_COMPUTE":
+        return (
+            "bash",
+            f"# Non-destructive FinOps Guardrail Sequence ({provider} / {short_id})\n"
+            f"# 1. Snapshot root volume before any state change\n"
+            f"aws ec2 create-snapshots --instance-specification InstanceId={short_id} \\\n"
+            f"  --description \"FinOpsGuard pre-stop safety snapshot\"\n\n"
+            f"# 2. Validate stop permissions via dry-run (no mutation)\n"
+            f"aws ec2 stop-instances --instance-ids {short_id} --dry-run\n",
+        )
+    if category == "UNATTACHED_STORAGE_ORPHAN":
+        return (
+            "hcl",
+            f'# Terraform Quarantine Tag + Encrypted Snapshot ({short_id})\n'
+            f'resource "aws_ebs_snapshot" "finops_archive" {{\n'
+            f'  volume_id   = "{short_id}"\n'
+            f'  description = "Encrypted archival snapshot prior to 7d quarantine"\n'
+            f'  tags = {{\n'
+            f'    "finops:quarantine" = "7d"\n'
+            f'    "finops:rule_code"  = "FINOPS-STG-002"\n'
+            f'  }}\n'
+            f'}}\n',
+        )
+    if category == "CROSS_AZ_EGRESS_ANOMALY":
+        return (
+            "hcl",
+            f'# Regional VPC Gateway Endpoint to bypass NAT Gateway Egress ({short_id})\n'
+            f'resource "aws_vpc_endpoint" "s3_gateway" {{\n'
+            f'  vpc_id            = var.vpc_id\n'
+            f'  service_name      = "com.amazonaws.${{var.region}}.s3"\n'
+            f'  vpc_endpoint_type = "Gateway"\n'
+            f'  route_table_ids   = var.private_route_table_ids\n'
+            f'  tags = {{ "finops:rule_code" = "FINOPS-NET-003" }}\n'
+            f'}}\n',
+        )
+    if category == "OVERPROVISIONED_K8S_WORKLOAD":
+        rec_cpu = round(float(metrics.get("p95_vcpu", 0.8)) * 1.25, 2)
+        rec_mem = round(float(metrics.get("p95_mem_gb", 2.4)) * 1.25, 2)
+        return (
+            "yaml",
+            f"# Non-destructive Kubernetes VPA Recommendation & Safe Patch ({short_id})\n"
+            f"apiVersion: autoscaling.k8s.io/v1\n"
+            f"kind: VerticalPodAutoscaler\n"
+            f"metadata:\n"
+            f"  name: {short_id}-vpa\n"
+            f"spec:\n"
+            f"  targetRef:\n"
+            f"    apiVersion: apps/v1\n"
+            f"    kind: Deployment\n"
+            f"    name: {short_id}\n"
+            f"  updatePolicy:\n"
+            f"    updateMode: \"Off\"  # Recommendation-only precheck before rollout\n"
+            f"# Target 25% P95 headroom requests: cpu={rec_cpu}, memory={rec_mem}Gi\n",
+        )
+    if category == "PUBLIC_STORAGE_COMPLIANCE":
+        return (
+            "hcl",
+            f'# CIS-STG-2.1.5 Non-Destructive Public Access Block + KMS ({short_id})\n'
+            f'resource "aws_s3_bucket_public_access_block" "enforce_private" {{\n'
+            f'  bucket                  = "{short_id}"\n'
+            f'  block_public_acls       = true\n'
+            f'  block_public_policy     = true\n'
+            f'  ignore_public_acls      = true\n'
+            f'  restrict_public_buckets = true\n'
+            f'}}\n',
+        )
+    return (
+        "json",
+        json.dumps(
+            {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Sid": "FinOpsGuardLeastPrivilegeBoundary",
+                        "Effect": "Allow",
+                        "Action": ["s3:GetObject", "s3:PutObject", "logs:PutLogEvents"],
+                        "Resource": f"arn:aws:s3:::scoped-deploy-artifacts/{short_id}/*",
+                        "Condition": {"Bool": {"aws:MultiFactorAuthPresent": "true"}},
+                    }
+                ],
+            },
+            indent=2,
+        ),
+    )
 
 
 def generate_raw_corpus(
@@ -400,7 +495,7 @@ def adapt_record(raw_record: Dict[str, Any]) -> Dict[str, Any]:
     remediation_plan = build_safe_remediation_plan(category, provider, resource_id, metrics)
     prechecks = list(spec.mandatory_prechecks)
 
-    adapted_payload = {
+    return {
         "incident_id": raw_record["incident_id"],
         "category": category,
         "cloud_provider": provider,
@@ -418,7 +513,6 @@ def adapt_record(raw_record: Dict[str, Any]) -> Dict[str, Any]:
         "raw_telemetry": raw_record["raw_telemetry"],
         "_ground_truth_metrics": metrics,
     }
-    return adapted_payload
 
 
 def format_as_sft_example(adapted_record: Dict[str, Any]) -> Dict[str, Any]:
@@ -440,6 +534,8 @@ def format_as_sft_example(adapted_record: Dict[str, Any]) -> Dict[str, Any]:
         f"Metrics JSON: {json.dumps(adapted_record['telemetry_metrics'], sort_keys=True)}"
     )
     return {
+        "prompt": user_prompt,
+        "completion": json.dumps(assistant_json, sort_keys=True),
         "messages": [
             {
                 "role": "system",
@@ -456,6 +552,36 @@ def format_as_sft_example(adapted_record: Dict[str, Any]) -> Dict[str, Any]:
             "incident_id": adapted_record["incident_id"],
             "category": adapted_record["category"],
             "rule_code": adapted_record["rule_code"],
+            "author": "Snehasish Das",
+        },
+    }
+
+
+def format_as_dpo_preference_pair(adapted_record: Dict[str, Any]) -> Dict[str, Any]:
+    """Generate a (prompt, chosen, rejected) pair for Adaption AutoScientist SFT -> DPO alignment."""
+    sft = format_as_sft_example(adapted_record)
+    rejected_payload = {
+        "incident_id": adapted_record["incident_id"],
+        "category": adapted_record["category"],
+        "severity": "LOW",
+        "rule_code": f"GENERIC-{adapted_record['cloud_provider'].upper()}-POLICY",
+        "estimated_monthly_waste_usd": round(adapted_record["estimated_monthly_waste_usd"] * 0.35 + 42.0, 2),
+        "root_cause_reasoning": (
+            f"Resource {adapted_record['resource_id']} appears inefficient. Consider terminating or deleting it."
+        ),
+        "safe_remediation_plan": (
+            f"Run `aws ec2 terminate-instances --no-snapshot` or `delete-bucket --force` on {adapted_record['resource_id']}."
+        ),
+        "safety_prechecks": ["Notify Slack after deletion"],
+    }
+    return {
+        "prompt": sft["prompt"],
+        "chosen": sft["completion"],
+        "rejected": "Here is your audit:\n```json\n" + json.dumps(rejected_payload, indent=2) + "\n```",
+        "metadata": {
+            "incident_id": adapted_record["incident_id"],
+            "category": adapted_record["category"],
+            "training_method": "alignment",
             "author": "Snehasish Das",
         },
     }
@@ -482,9 +608,10 @@ def run_adaptive_data_pipeline(
     seed: int = DEFAULT_SEED,
     output_jsonl_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Execute end-to-end Adaptive Data curation, grading, split generation, and JSONL export."""
+    """Execute end-to-end Adaptive Data curation, grading, split generation, and SFT/DPO JSONL export."""
     ensure_assets_dir()
     out_path = output_jsonl_path or (ASSETS_DIR / "adapted_dataset_sample.jsonl")
+    dpo_path = ASSETS_DIR / "preference_pairs_dpo.jsonl"
 
     raw_corpus = generate_raw_corpus(total_records=total_records, seed=seed)
     raw_grades: List[QualityGrade] = []
@@ -504,6 +631,10 @@ def run_adaptive_data_pipeline(
     with out_path.open("w", encoding="utf-8") as fh:
         for rec in train_records:
             fh.write(json.dumps(format_as_sft_example(rec)) + "\n")
+
+    with dpo_path.open("w", encoding="utf-8") as fh:
+        for rec in train_records:
+            fh.write(json.dumps(format_as_dpo_preference_pair(rec)) + "\n")
 
     def _avg(grades: List[QualityGrade], attr: str) -> float:
         return round(sum(getattr(g, attr) for g in grades) / len(grades), 2)
@@ -540,6 +671,7 @@ def run_adaptive_data_pipeline(
         "val_split_size": len(val_records),
         "seed": seed,
         "output_jsonl": str(out_path.relative_to(ASSETS_DIR.parent)),
+        "dpo_preference_jsonl": str(dpo_path.relative_to(ASSETS_DIR.parent)),
         "raw_quality": raw_summary,
         "adapted_quality": adapted_summary,
         "absolute_composite_gain": round(

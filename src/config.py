@@ -155,7 +155,7 @@ VALID_RULE_CODES: Tuple[str, ...] = tuple(spec.rule_code for spec in POLICY_TAXO
 
 @dataclass
 class AdaptionCloudConfig:
-    """Runtime settings for Adaption Labs API, Tiny AutoScientist, and Hugging Face export."""
+    """Runtime settings for Adaption Labs SDK, AutoScientist, Inference Stacks, and Hugging Face export."""
 
     adaption_api_key: str = field(default_factory=lambda: os.getenv("ADAPTION_API_KEY", "").strip())
     adaption_base_url: str = field(
