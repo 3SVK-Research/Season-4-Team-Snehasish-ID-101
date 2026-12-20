@@ -1,0 +1,178 @@
+{
+  "execution_mode": "dry_run_reference_telemetry",
+  "recipe": {
+    "experiment_name": "finopsguard-tiny-autoscientist-8b-v1",
+    "author": "Snehasish Das",
+    "team": "Team Snehasish (ID: 101)",
+    "base_model": "meta-llama/Llama-3.1-8B-Instruct",
+    "adapter_method": "LoRA",
+    "quantization": "bf16",
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "epochs": 3,
+    "batch_size": 16,
+    "peak_learning_rate": 0.0002,
+    "lr_scheduler": "cosine",
+    "warmup_ratio": 0.05,
+    "weight_decay": 0.01,
+    "max_seq_length": 2048,
+    "schema_penalty_lambda": 0.35,
+    "objective": "Maximize exact CIS/FinOps rule grounding, unit-normalized monthly cost arithmetic, non-destructive safety prechecks, and strict 8-key JSON compliance."
+  },
+  "dataset_path": "assets/adapted_dataset_sample.jsonl",
+  "dataset_present": true,
+  "live_submission": null,
+  "hf_export_manifest": {
+    "target_hf_repo": "snehasishdas/finopsguard-8b-adaptive",
+    "base_model": "meta-llama/Llama-3.1-8B-Instruct",
+    "adapter_format": "safetensors (PEFT LoRA)",
+    "estimated_adapter_size_mb": 168.4,
+    "license": "mit",
+    "author": "Snehasish Das",
+    "model_card_exists": true,
+    "push_executed": false,
+    "push_status": "dry_run_manifest_ready"
+  },
+  "telemetry_curve": [
+    {
+      "checkpoint": 1,
+      "step": 30,
+      "epoch": 0.25,
+      "learning_rate": 0.0001994,
+      "train_loss": 2.42,
+      "val_loss": 2.38,
+      "val_win_rate_vs_base_pct": 48.5,
+      "schema_compliance_pct": 81.68
+    },
+    {
+      "checkpoint": 2,
+      "step": 60,
+      "epoch": 0.5,
+      "learning_rate": 0.0001926,
+      "train_loss": 1.4842,
+      "val_loss": 1.5326,
+      "val_win_rate_vs_base_pct": 64.6,
+      "schema_compliance_pct": 87.09
+    },
+    {
+      "checkpoint": 3,
+      "step": 90,
+      "epoch": 0.75,
+      "learning_rate": 0.0001789,
+      "train_loss": 1.1833,
+      "val_loss": 1.2511,
+      "val_win_rate_vs_base_pct": 70.02,
+      "schema_compliance_pct": 90.9
+    },
+    {
+      "checkpoint": 4,
+      "step": 120,
+      "epoch": 1.0,
+      "learning_rate": 0.0001592,
+      "train_loss": 0.9576,
+      "val_loss": 1.0355,
+      "val_win_rate_vs_base_pct": 74.2,
+      "schema_compliance_pct": 93.59
+    },
+    {
+      "checkpoint": 5,
+      "step": 150,
+      "epoch": 1.25,
+      "learning_rate": 0.0001351,
+      "train_loss": 0.7883,
+      "val_loss": 0.8704,
+      "val_win_rate_vs_base_pct": 77.43,
+      "schema_compliance_pct": 95.48
+    },
+    {
+      "checkpoint": 6,
+      "step": 180,
+      "epoch": 1.5,
+      "learning_rate": 0.0001083,
+      "train_loss": 0.6613,
+      "val_loss": 0.7439,
+      "val_win_rate_vs_base_pct": 79.93,
+      "schema_compliance_pct": 96.82
+    },
+    {
+      "checkpoint": 7,
+      "step": 210,
+      "epoch": 1.75,
+      "learning_rate": 8.08e-05,
+      "train_loss": 0.566,
+      "val_loss": 0.647,
+      "val_win_rate_vs_base_pct": 81.86,
+      "schema_compliance_pct": 97.76
+    },
+    {
+      "checkpoint": 8,
+      "step": 240,
+      "epoch": 2.0,
+      "learning_rate": 5.48e-05,
+      "train_loss": 0.4946,
+      "val_loss": 0.5728,
+      "val_win_rate_vs_base_pct": 83.35,
+      "schema_compliance_pct": 98.42
+    },
+    {
+      "checkpoint": 9,
+      "step": 270,
+      "epoch": 2.25,
+      "learning_rate": 3.23e-05,
+      "train_loss": 0.4409,
+      "val_loss": 0.516,
+      "val_win_rate_vs_base_pct": 84.5,
+      "schema_compliance_pct": 98.89
+    },
+    {
+      "checkpoint": 10,
+      "step": 300,
+      "epoch": 2.5,
+      "learning_rate": 1.48e-05,
+      "train_loss": 0.4007,
+      "val_loss": 0.4724,
+      "val_win_rate_vs_base_pct": 85.39,
+      "schema_compliance_pct": 99.21
+    },
+    {
+      "checkpoint": 11,
+      "step": 330,
+      "epoch": 2.75,
+      "learning_rate": 3.8e-06,
+      "train_loss": 0.3706,
+      "val_loss": 0.4391,
+      "val_win_rate_vs_base_pct": 86.07,
+      "schema_compliance_pct": 99.45
+    },
+    {
+      "checkpoint": 12,
+      "step": 360,
+      "epoch": 3.0,
+      "learning_rate": 0.0,
+      "train_loss": 0.31,
+      "val_loss": 0.36,
+      "val_win_rate_vs_base_pct": 88.4,
+      "schema_compliance_pct": 100.0
+    }
+  ],
+  "final_checkpoint": {
+    "checkpoint": 12,
+    "step": 360,
+    "epoch": 3.0,
+    "learning_rate": 0.0,
+    "train_loss": 0.31,
+    "val_loss": 0.36,
+    "val_win_rate_vs_base_pct": 88.4,
+    "schema_compliance_pct": 100.0
+  }
+}

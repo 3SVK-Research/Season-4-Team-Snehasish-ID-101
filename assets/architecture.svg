@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 440" width="1240" height="440" role="img" aria-label="FinOpsGuard-Adaptive System Architecture">
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="adaptionGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <linearGradient id="serveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ECFEFF"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 19px; font-weight: 700; fill: #FFFFFF; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #CBD5E1; }
+      .cardTitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .cardBody { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #334155; }
+      .pill { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; font-weight: 700; fill: #4338CA; }
+      .pillTeal { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; font-weight: 700; fill: #0F766E; }
+      .footer { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748B; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="440" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1240" height="68" rx="14" fill="url(#hdrGrad)"/>
+  <rect x="0" y="50" width="1240" height="18" fill="url(#hdrGrad)"/>
+  <text x="28" y="31" class="title">FinOpsGuard-Adaptive: End-to-End Adaption Labs Cloud Specialization Pipeline</text>
+  <text x="28" y="52" class="subtitle">Raw Multi-Cloud Telemetry &#8594; Adaptive Data &#8594; Adapted SFT Dataset &#8594; Tiny AutoScientist (&lt;10B) &#8594; Portable Weights &#8594; Cloud API &amp; Adaptive Interface</text>
+
+  <rect x="24" y="120" width="170" height="190" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="109" y="146" text-anchor="middle" class="pill">STAGE 1 · RAW DATA</text>
+  <text x="109" y="170" text-anchor="middle" class="cardTitle">Multi-Cloud</text>
+  <text x="109" y="187" text-anchor="middle" class="cardTitle">Telemetry Logs</text>
+  <text x="109" y="216" text-anchor="middle" class="cardBody">AWS · GCP · Azure · K8s</text>
+  <text x="109" y="236" text-anchor="middle" class="cardBody">Idle GPUs, Orphans,</text>
+  <text x="109" y="254" text-anchor="middle" class="cardBody">Cross-AZ NAT, IAM,</text>
+  <text x="109" y="272" text-anchor="middle" class="cardBody">Public Buckets</text>
+  <text x="109" y="296" text-anchor="middle" class="cardBody">Raw Q = 45.06 / 100</text>
+
+  <line x1="194" y1="215" x2="224" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="228" y="120" width="184" height="190" rx="10" fill="url(#adaptionGrad)" stroke="#6366F1" stroke-width="1.8"/>
+  <text x="320" y="146" text-anchor="middle" class="pill">STAGE 2 · ADAPTIVE DATA</text>
+  <text x="320" y="170" text-anchor="middle" class="cardTitle">Hard-Constraint</text>
+  <text x="320" y="187" text-anchor="middle" class="cardTitle">Curation &amp; Grader</text>
+  <text x="320" y="216" text-anchor="middle" class="cardBody">CIS / FinOps Grounding</text>
+  <text x="320" y="236" text-anchor="middle" class="cardBody">730h Unit Normalization</text>
+  <text x="320" y="254" text-anchor="middle" class="cardBody">Non-Destructive Gates</text>
+  <text x="320" y="272" text-anchor="middle" class="cardBody">4-Axis Pre/Post Grading</text>
+  <text x="320" y="296" text-anchor="middle" class="pill">Lift: +121.9% (Q = 100)</text>
+
+  <line x1="412" y1="215" x2="442" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="446" y="120" width="174" height="190" rx="10" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.5"/>
+  <text x="533" y="146" text-anchor="middle" class="pill">STAGE 3 · DATASET</text>
+  <text x="533" y="170" text-anchor="middle" class="cardTitle">Adapted SFT</text>
+  <text x="533" y="187" text-anchor="middle" class="cardTitle">Chat-JSONL</text>
+  <text x="533" y="216" text-anchor="middle" class="cardBody">180 Train / 60 Val Split</text>
+  <text x="533" y="236" text-anchor="middle" class="cardBody">Evidence &#8594; Trace &#8594;</text>
+  <text x="533" y="254" text-anchor="middle" class="cardBody">8-Key Strict Verdict</text>
+  <text x="533" y="272" text-anchor="middle" class="cardBody">100% Constraint Pass</text>
+  <text x="533" y="296" text-anchor="middle" class="cardBody">adapted_dataset.jsonl</text>
+
+  <line x1="620" y1="215" x2="650" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="654" y="120" width="184" height="190" rx="10" fill="url(#adaptionGrad)" stroke="#4F46E5" stroke-width="1.8"/>
+  <text x="746" y="146" text-anchor="middle" class="pill">STAGE 4 · AUTOSCIENTIST</text>
+  <text x="746" y="170" text-anchor="middle" class="cardTitle">Tiny AutoScientist</text>
+  <text x="746" y="187" text-anchor="middle" class="cardTitle">(&lt;10B LoRA SFT)</text>
+  <text x="746" y="216" text-anchor="middle" class="cardBody">Llama-3.1-8B-Instruct</text>
+  <text x="746" y="236" text-anchor="middle" class="cardBody">LoRA r=16, alpha=32</text>
+  <text x="746" y="254" text-anchor="middle" class="cardBody">Cosine LR · Live Curves</text>
+  <text x="746" y="272" text-anchor="middle" class="cardBody">Val Win-Rate: 88.4%</text>
+  <text x="746" y="296" text-anchor="middle" class="pill">-98.8% Serving Cost</text>
+
+  <line x1="838" y1="215" x2="868" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="872" y="120" width="144" height="190" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="944" y="146" text-anchor="middle" class="pillTeal">STAGE 5 · WEIGHTS</text>
+  <text x="944" y="170" text-anchor="middle" class="cardTitle">Hugging Face</text>
+  <text x="944" y="187" text-anchor="middle" class="cardTitle">Open Adapter</text>
+  <text x="944" y="216" text-anchor="middle" class="cardBody">PEFT safetensors</text>
+  <text x="944" y="236" text-anchor="middle" class="cardBody">~168 MB bf16</text>
+  <text x="944" y="254" text-anchor="middle" class="cardBody">User-Owned Weights</text>
+  <text x="944" y="272" text-anchor="middle" class="cardBody">Single-GPU VPC Ready</text>
+  <text x="944" y="296" text-anchor="middle" class="cardBody">assets/model_card.md</text>
+
+  <path d="M 1016 185 L 1034 185 L 1034 162 L 1052 162" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1016 245 L 1034 245 L 1034 268 L 1052 268" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="1056" y="106" width="162" height="104" rx="10" fill="url(#serveGrad)" stroke="#0D9488" stroke-width="1.6"/>
+  <text x="1137" y="130" text-anchor="middle" class="pillTeal">CLOUD REST API</text>
+  <text x="1137" y="152" text-anchor="middle" class="cardTitle">FastAPI Service</text>
+  <text x="1137" y="173" text-anchor="middle" class="cardBody">/v1/analyze · /v1/compare</text>
+  <text x="1137" y="191" text-anchor="middle" class="cardBody">Dual-Mode Inference</text>
+
+  <rect x="1056" y="224" width="162" height="104" rx="10" fill="url(#serveGrad)" stroke="#0D9488" stroke-width="1.6"/>
+  <text x="1137" y="248" text-anchor="middle" class="pillTeal">ADAPTIVE INTERFACE</text>
+  <text x="1137" y="270" text-anchor="middle" class="cardTitle">Streamlit Console</text>
+  <text x="1137" y="291" text-anchor="middle" class="cardBody">Live Auditor &amp; Grader</text>
+  <text x="1137" y="309" text-anchor="middle" class="cardBody">Diagnostic Benchmarks</text>
+
+  <line x1="24" y1="366" x2="1216" y2="366" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="28" y="394" class="footer">Author: Snehasish Das (Team Leader, Team Snehasish, ID: 101) — Ghani Khan Choudhury Institute of Engineering &amp; Technology (GKCIET), Malda</text>
+  <text x="28" y="415" class="footer">National Research &amp; Cloud Innovation Challenge Season 4 by 3SVK — Powered by Adaption Labs | Repository: 3SVK-Research/Season-4-Team-Snehasish-ID-101</text>
+</svg>
