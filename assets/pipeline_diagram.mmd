@@ -1,0 +1,7 @@
+flowchart LR
+    A[Stage 1: Raw Multi-Cloud Telemetry<br/>AWS / GCP / Azure / K8s Logs<br/>Raw Q = 45.06 / 100] --> B[Stage 2: Adaptive Data Engine<br/>Hard-Constraint Steering & 4-Axis Grading<br/>+121.93% Composite Lift]
+    B --> C[Stage 3: Adapted SFT Dataset<br/>180 Train / 60 Val Split<br/>Evidence -> Reasoning Trace -> 8-Key Verdict]
+    C --> D[Stage 4: Tiny AutoScientist <10B<br/>Llama-3.1-8B-Instruct LoRA r=16, alpha=32<br/>Val Win-Rate vs Base: 88.4%]
+    D --> E[Stage 5: Portable Open Weights<br/>~168 MB bf16 PEFT Adapter<br/>Hugging Face Hub Export]
+    E --> F[Stage 6A: FastAPI Cloud Microservice<br/>/health, /v1/analyze, /v1/compare, /v1/metrics]
+    E --> G[Stage 6B: Streamlit Adaptive Interface<br/>Live Auditor, Quality Grader & Benchmark Lab]

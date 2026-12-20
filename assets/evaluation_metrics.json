@@ -1,0 +1,119 @@
+{
+  "project": "FinOpsGuard-Adaptive",
+  "author": "Snehasish Das",
+  "team": "Team Snehasish (ID: 101)",
+  "validation_split_size": 60,
+  "seed": 42,
+  "adaptive_data_report": {
+    "total_records": 240,
+    "train_split_size": 180,
+    "val_split_size": 60,
+    "seed": 42,
+    "output_jsonl": "assets/adapted_dataset_sample.jsonl",
+    "raw_quality": {
+      "schema_score": 45.0,
+      "grounding_score": 58.33,
+      "constraint_score": 37.5,
+      "reasoning_score": 31.25,
+      "composite_score": 45.06,
+      "hard_constraint_pass_rate_pct": 0.0
+    },
+    "adapted_quality": {
+      "schema_score": 100.0,
+      "grounding_score": 100.0,
+      "constraint_score": 100.0,
+      "reasoning_score": 100.0,
+      "composite_score": 100.0,
+      "hard_constraint_pass_rate_pct": 100.0
+    },
+    "absolute_composite_gain": 54.94,
+    "relative_composite_lift_pct": 121.93
+  },
+  "generic_baseline": {
+    "strict_json_compliance_pct": 80.0,
+    "rule_code_accuracy_pct": 53.33,
+    "waste_precision_pct": 60.0,
+    "safety_precheck_compliance_pct": 66.67,
+    "severity_match_pct": 70.0,
+    "all_gates_pass_pct": 31.67,
+    "local_p50_latency_ms": 0.031,
+    "local_p95_latency_ms": 0.054,
+    "cloud_typical_p95_latency_ms": 3420.0,
+    "avg_prompt_tokens": 1460.5,
+    "avg_completion_tokens": 147.2,
+    "modeled_cost_per_1k_audits_usd": 6.59
+  },
+  "adapted_specialist": {
+    "strict_json_compliance_pct": 100.0,
+    "rule_code_accuracy_pct": 100.0,
+    "waste_precision_pct": 100.0,
+    "safety_precheck_compliance_pct": 100.0,
+    "severity_match_pct": 100.0,
+    "all_gates_pass_pct": 100.0,
+    "local_p50_latency_ms": 0.033,
+    "local_p95_latency_ms": 0.051,
+    "cloud_typical_p95_latency_ms": 390.0,
+    "avg_prompt_tokens": 72.7,
+    "avg_completion_tokens": 171.8,
+    "modeled_cost_per_1k_audits_usd": 0.08
+  },
+  "pairwise_comparison": {
+    "alignment_task": {
+      "adapted_wins": 23,
+      "ties": 37,
+      "baseline_wins": 0,
+      "adapted_win_pct": 69.17,
+      "baseline_win_pct": 30.83
+    },
+    "domain_accuracy": {
+      "adapted_wins": 41,
+      "ties": 19,
+      "baseline_wins": 0,
+      "adapted_win_pct": 84.17,
+      "baseline_win_pct": 15.83
+    },
+    "cloud_cost_reduction_pct": 98.79
+  },
+  "category_breakdown": {
+    "IDLE_GPU_COMPUTE": {
+      "total": 10,
+      "baseline_all_pass": 3,
+      "adapted_all_pass": 10
+    },
+    "UNATTACHED_STORAGE_ORPHAN": {
+      "total": 10,
+      "baseline_all_pass": 3,
+      "adapted_all_pass": 10
+    },
+    "CROSS_AZ_EGRESS_ANOMALY": {
+      "total": 10,
+      "baseline_all_pass": 3,
+      "adapted_all_pass": 10
+    },
+    "OVERPROVISIONED_K8S_WORKLOAD": {
+      "total": 10,
+      "baseline_all_pass": 3,
+      "adapted_all_pass": 10
+    },
+    "PUBLIC_STORAGE_COMPLIANCE": {
+      "total": 10,
+      "baseline_all_pass": 3,
+      "adapted_all_pass": 10
+    },
+    "OVERPRIVILEGED_IAM_ROLE": {
+      "total": 10,
+      "baseline_all_pass": 4,
+      "adapted_all_pass": 10
+    }
+  },
+  "autoscientist_final_checkpoint": {
+    "checkpoint": 12,
+    "step": 360,
+    "epoch": 3.0,
+    "learning_rate": 0.0,
+    "train_loss": 0.31,
+    "val_loss": 0.36,
+    "val_win_rate_vs_base_pct": 88.4,
+    "schema_compliance_pct": 100.0
+  }
+}
